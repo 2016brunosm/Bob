@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Câmera</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #121212;
+      color: #ffffff;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    video {
+      width: 90%;
+      max-width: 640px;
+      border-radius: 12px;
+      background-color: #000;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      /* Efeito espelho para parecer natural como uma selfie */
+      transform: scaleX(-1);
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    #btnIniciar {
+      background-color: #28a745;
+      color: white;
+    }
+
+    #btnIniciar:hover {
+      background-color: #218838;
+    }
+
+    #btnParar {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    #btnParar:hover {
+      background-color: #c82333;
+    }
+
+    #mensagem {
+      margin-top: 15px;
+      color: #ff6b6b;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Minha Câmera</h1>
+  <video id="video" autoplay playsinline></video>
+
+  <div class="controls">
+    <button id="btnIniciar">Ligar Câmera</button>
+    <button id="btnParar">Desligar Câmera</button>
+  </div>
+
+  <p id="mensagem"></p>
+
+  <script>
+    const video = document.getElementById('video');
+    const btnIniciar = document.getElementById('btnIniciar');
+    const btnParar = document.getElementById('btnParar');
+    const mensagem = document.getElementById('mensagem');
+    let streamAtual = null;
+
+    async function iniciarCamera() {
+      mensagem.textContent = '';
+      try {
+        // Solicita acesso apenas ao vídeo
+        streamAtual = await navigator.mediaDevices.getUserMedia({ 
+          video: true, 
+          audio: false 
+        });
+        video.srcObject = streamAtual;
+      } catch (erro) {
+        console.error('Erro ao acessar a câmera:', erro);
+        mensagem.textContent = 'Não foi possível acessar a câmera. Verifique as permissões do navegador.';
+      }
+    }
+
+    function pararCamera() {
+      if (streamAtual) {
+        const tracks = streamAtual.getTracks();
+        tracks.forEach(track => track.stop());
+        video.srcObject = null;
+        streamAtual = null;
+      }
+    }
+
+    btnIniciar.addEventListener('click', iniciarCamera);
+    btnParar.addEventListener('click', pararCamera);
+
+    // Inicia automaticamente ao abrir a página
+    iniciarCamera();
+  </script>
+
+</body>
+</html>
